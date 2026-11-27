@@ -9,6 +9,9 @@ import {JWTPayloadType ,accessToken } from '../utils/types';
 import { UpdateUserDto } from "./dtos/UpdateUser.dto";
 import { UserTye } from "../utils/enum";
 import { AuthService } from "./auth.service";
+import {join} from 'path'
+import { unlinkSync } from "fs";
+import { ResetPassWordDto } from "./dtos/reset-password.dto";
 @Injectable()
 export class UserService {
 
@@ -22,7 +25,7 @@ export class UserService {
        * @param RegisterDto -  data from crating new user
        * @returns Jwt (access token)
        */
-    public async registerUser(registerDto:RegisterDto):Promise<accessToken>{ 
+    public async registerUser(registerDto:RegisterDto){ 
             return this.authService.registerUser(registerDto)
     }
 
@@ -32,7 +35,7 @@ export class UserService {
      * @param loginDto - data from  log in to user account
      * @returns Jwt (access token)
      */
-    public async loginUser(loginDto:LoginDto):Promise<accessToken>{
+    public async loginUser(loginDto:LoginDto){
         return this.authService.loginUser(loginDto)
 
     }
@@ -52,7 +55,7 @@ export class UserService {
     /**
      * retrieve all users from the database
      * @returns collaction of all users in the database
-     */
+     */ 
     public async getAll() : Promise<{users: User[]}>{
         const users = await this.UserRepostry.find();
         return {users};
@@ -90,8 +93,66 @@ export class UserService {
         throw new BadRequestException("you not allowed ")
     }
 
+    /**
+     * Set image profile for a user
+     * @param userId id for user
+     * @param newImageProfile image set profile
+     * @returns set image profile
+     */
+
+    public async setImageProfile(userId:number,newImageProfile:string){
+        const user = await this.GetCurrentUser(userId)
+        if(user.imageProfile === null){
+             user.imageProfile = newImageProfile;
+
+        }else{
+            await this.removeImageProfile(userId)
+           user.imageProfile = newImageProfile;
+        }
+       
+        return this.UserRepostry.save(user)
+    }
+ 
+    public async removeImageProfile(userId:number){
+        const user = await this.GetCurrentUser(userId)
+        if(!user.imageProfile){
+            throw new BadRequestException("user has no image profile")
+        }
+        const imagePath = join(process.cwd(),`images/user-profile/${user.imageProfile}`)
+        unlinkSync(imagePath)
+        user.imageProfile = null;
+        return this.UserRepostry.save(user)
+    }
+        /**
+         * Verify user's email address
+         * @param userId User ID
+         * @param verificationToken Verification token from URL
+         * @returns Success message
+         */
+    public async verifyEmail(userId : number ,  verificationToken :string){
+        const user = await this.GetCurrentUser(userId)
+        if (user.verificationToken == null)
+            throw new BadRequestException("this is no verify token")
+        if(user.verificationToken !== verificationToken )
+            throw new BadRequestException("invaled Token")
+
+        user.isAccountVerified = true
+        user.verificationToken = null
+        await this.UserRepostry.save(user)
+    return {messge : "Your email has been verified successfully, please log in to your account."}
+    }
 
 
+    public async sendResetPassWordLink(email:string){
+        return this.authService.sendResetPassWordLink(email)
+    }
+
+    public async getResetPassWordLink(userId : number , resetPasswordToken : string){
+        return this.authService.getResetPassWordLink(userId,resetPasswordToken)
+    }
+    public async resetPassWord(dto : ResetPassWordDto){
+        return this.authService.resetPassWord(dto)
+    }
 }
 
 

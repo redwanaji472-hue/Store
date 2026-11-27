@@ -7,6 +7,7 @@ import { CurrentUser } from "../users/decorators/current-user.decorator";
 import { JWTPayloadType } from "../utils/types";
 import { ReviewService } from "./review.service";
 import { UpdateReviewDto } from "./dtos/update-review.dto";
+import { ApiOperation, ApiQuery, ApiResponse, ApiSecurity } from "@nestjs/swagger";
 
 
 
@@ -19,6 +20,9 @@ export class ReviewController{
 ){}
       // ~/api/reviews/:prodectId
     @Post(':prodectId')
+    @ApiOperation({summary :"this is  Create one Reviwe "})
+    @ApiResponse({status:201,description :"this is return create Reviwe"})
+    @ApiSecurity('bearer')
     @UseGuards(AuthRoleGuard)
     @Roles(UserTye.ADMIN,UserTye.NORMAL_USER)
     public  CreateReview(
@@ -32,6 +36,20 @@ export class ReviewController{
 
      // ~/api/reviews/
     @Get()
+     @ApiOperation({summary :"this is  return Colction of Reviwe "})
+    @ApiResponse({status:200,description :"this is return  Colction of Reviwe"})
+    @ApiQuery({
+      name : 'numberpage',
+      type :"number",
+      required :false , 
+      example : 1
+    })
+      @ApiQuery({
+      name : 'reviewPerPage',
+      type :"number",
+      required :false , 
+      example : 3
+    })
     @UseGuards(AuthRoleGuard)
     @Roles(UserTye.ADMIN,UserTye.NORMAL_USER)
     public GetAllRewiew(@Query('numberpage',ParseIntPipe) numberpage : number
@@ -40,6 +58,9 @@ export class ReviewController{
     }
     
     @Get('/CurrentUser')
+   @ApiSecurity('bearer')
+     @ApiOperation({summary :"this is  return  Reviwes of Current User "})
+    @ApiResponse({status:200,description :"this is return  Reviwes of Current User"})
     @UseGuards(AuthRoleGuard)
     @Roles(UserTye.ADMIN,UserTye.NORMAL_USER)
     public GetAllReviewByUser(@CurrentUser() palody :JWTPayloadType
@@ -48,13 +69,17 @@ export class ReviewController{
       return this.reviewService.GetAllReviewByUser(palody.id)
     }
     
-     @Get('/prodect/:prodectId')
+    @Get('/prodect/:prodectId')
+    @ApiOperation({summary :"this is  return  Reviwes of Prodect "})
+    @ApiResponse({status:200,description :"this is return  Reviwes of Prodect"})
     @UseGuards(AuthRoleGuard)
     @Roles(UserTye.ADMIN,UserTye.NORMAL_USER)
     public GetAllReviewByProdect(@Param('prodectId' ,ParseIntPipe) prodectId : number){
       return this.reviewService.GetAllReviewByProdect(prodectId)
     }
     @Get('/:id')
+    @ApiOperation({summary :"this is  get one Reviwe "})
+    @ApiResponse({status:200,description :"this is return get one Reviwe"})
     @UseGuards(AuthRoleGuard)
     @Roles(UserTye.ADMIN,UserTye.NORMAL_USER)
     public GetReviewBy(@Param('id',ParseIntPipe) id :number){
@@ -62,6 +87,9 @@ export class ReviewController{
     }
 
     @Put('/:id')
+     @ApiOperation({summary :"this is  Update one Reviwe "})
+    @ApiResponse({status:200,description :"this is return Updated Reviwe"})
+    @ApiSecurity('bearer')
     @UseGuards(AuthRoleGuard)
     @Roles(UserTye.ADMIN,UserTye.NORMAL_USER)
     public UpdateReview(
@@ -73,6 +101,9 @@ export class ReviewController{
     }
 
     @Delete('/:id')
+     @ApiOperation({summary :"this is  Delete one Reviwe "})
+    @ApiResponse({status:200,description :"this is return Deleted Reviwe"})
+    @ApiSecurity('bearer')
     @UseGuards(AuthRoleGuard)
     @Roles(UserTye.ADMIN,UserTye.NORMAL_USER)
     public DeleteReview(

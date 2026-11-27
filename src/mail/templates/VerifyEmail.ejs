@@ -1,0 +1,69 @@
+<style>
+  .verify-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+    background-color: #f9fafb;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    padding: 20px;
+  }
+
+  .verify-card {
+    max-width: 440px;
+    width: 100%;
+    background: #ffffff;
+    padding: 40px 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    border: 1px solid #f1f5f9;
+  }
+
+  .verify-card h2 {
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+  }
+
+  .verify-card p {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 28px 0;
+  }
+
+  .verify-btn {
+    display: inline-block;
+    background-color: #4f46e5;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  }
+
+  .verify-btn:hover {
+    background-color: #4338ca;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+  }
+
+  .verify-btn:active {
+    transform: translateY(0);
+  }
+</style>
+
+<div class="verify-wrapper">
+    <div class="verify-card">
+        <h2>Verify Your Email Address</h2>
+        <p>Click the button below to activate your account.</p>
+        <a href="<%= link %>" class="verify-btn">
+            Verify Your Email
+        </a>
+    </div>
+</div>

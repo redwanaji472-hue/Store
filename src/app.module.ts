@@ -1,4 +1,4 @@
-import { ClassSerializerInterceptor, Module } from '@nestjs/common';
+import { ClassSerializerInterceptor, MiddlewareConsumer, Module , NestModule, RequestMethod  } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { ProductModule } from './products/product.Module';
 import { ReviewModule } from './reviews/review.module';
@@ -8,23 +8,31 @@ import { Product } from './products/product.entity';
 import {ConfigModule, ConfigService} from '@nestjs/config'
 import { Review } from './reviews/reviews.entity';
 import { User } from './users/user.entity';
-import { APP_INTERCEPTOR } from '@nestjs/core';
-
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { UploadsModule } from './uploads/uploads.module';
+import { MailModule } from './mail/mail.module';
+import { LoggerMiddelware } from './utils/middlewares/logger.middleware';
+import {ThrottlerGuard, ThrottlerModule} from "@nestjs/throttler"
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'secound_project',
+    ThrottlerModule.forRootAsync({
+        imports:[ConfigModule],
+        inject :[ConfigService],
+        useFactory: (config : ConfigService)=>[
+          {
+            ttl :config.getOrThrow<number>("THROTTLE_TTL"),
+            limit :config.getOrThrow<number>("THROTTLE_LIMIT"),
+          },
+        ],
     }),
     ProductModule ,
     ReviewModule,
     UserModule,
+    UploadsModule,
+    MailModule,
+  
     TypeOrmModule.forRootAsync({
      inject:[ConfigService],
      useFactory:(config:ConfigService)=>{
@@ -49,13 +57,22 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   providers:[{
     provide:APP_INTERCEPTOR,
     useClass:ClassSerializerInterceptor
+  },
+  {
+    provide:APP_GUARD,
+    useClass:ThrottlerGuard
   }]
 
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+            .apply(LoggerMiddelware)
+            .forRoutes({
+              path: "*",
+              method:RequestMethod.ALL
+            })
+  }
+}
 
 
-/**
- * 
- *  
- */
